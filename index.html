@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Stay With Me ❤️</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --pink: #ff4d6d;
+    --pink-light: #ff7eb3;
+    --pink-dark: #ff758c;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Cormorant', Georgia, serif;
+    font-size: 1.15rem;
+    background: linear-gradient(-45deg, #ff758c, #ff7eb3, #ff9a9e, #ffb3ba);
+    background-size: 400% 400%;
+    animation: gradientShift 12s ease infinite;
+    color: white;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow-x: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body { animation: none; background: linear-gradient(to top, #ff758c, #ff7eb3); }
+    .bg-heart { display: none; }
+}
+
+@keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+/* Soft floating hearts in background */
+.bg-heart {
+    position: fixed;
+    pointer-events: none;
+    font-size: 1.2rem;
+    opacity: 0.15;
+    animation: floatBg 8s ease-in-out infinite;
+    z-index: 0;
+}
+.bg-heart:nth-child(1) { left: 10%; animation-delay: 0s; }
+.bg-heart:nth-child(2) { left: 25%; animation-delay: 1.5s; }
+.bg-heart:nth-child(3) { left: 45%; animation-delay: 3s; }
+.bg-heart:nth-child(4) { left: 65%; animation-delay: 0.5s; }
+.bg-heart:nth-child(5) { left: 85%; animation-delay: 2s; }
+.bg-heart:nth-child(6) { left: 15%; animation-delay: 4s; bottom: 20%; }
+.bg-heart:nth-child(7) { left: 75%; animation-delay: 2.5s; bottom: 30%; }
+@keyframes floatBg {
+    0%, 100% { transform: translateY(0) scale(1); opacity: 0.12; }
+    50% { transform: translateY(-30px) scale(1.1); opacity: 0.2; }
+}
+
+.screen {
+    display: none;
+    max-width: 420px;
+    width: 100%;
+    padding: 25px;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    opacity: 0;
+    transform: translateX(30px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    overflow-x: hidden;
+}
+
+.screen.active {
+    display: block;
+    opacity: 1;
+    transform: translateX(0);
+}
+
+@media (max-height: 600px) {
+    body {
+        align-items: flex-start;
+    }
+    .screen {
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        max-height: 100vh;
+    }
+}
+
+.screen.leave {
+    opacity: 0;
+    transform: translateX(-30px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+h1, h2 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+p {
+    line-height: 1.6;
+}
+
+button {
+    margin: 8px;
+    margin-top: 20px;
+    padding: 12px 22px;
+    font-size: 1rem;
+    font-family: 'Cormorant', serif;
+    font-weight: 600;
+    border-radius: 24px;
+    border: none;
+    background: white;
+    color: var(--pink);
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+}
+button:active {
+    transform: scale(0.98);
+}
+/* Better tap on mobile: no 300ms delay, reliable touch target */
+button {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    min-height: 44px;
+}
+
+.photo {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 15px;
+    margin-top: 15px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+/* Mobile: second screen and general small viewports */
+@media (max-width: 480px) {
+    .screen {
+        padding: 16px 20px;
+        max-width: 100%;
+    }
+    .screen p {
+        font-size: 1.05rem;
+        line-height: 1.55;
+        word-wrap: break-word;
+    }
+    .photo {
+        margin-top: 12px;
+        border-radius: 12px;
+    }
+    h2 {
+        font-size: 1.35rem;
+    }
+}
+
+@media (max-width: 360px) {
+    .screen {
+        padding: 12px 16px;
+    }
+    .screen p {
+        font-size: 1rem;
+    }
+    h2 {
+        font-size: 1.2rem;
+    }
+}
+
+/* Swipeable cards gallery */
+.gallery-cards-wrap {
+    margin-top: 20px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 20px;
+    touch-action: pan-y pinch-zoom;
+}
+.gallery-cards-inner {
+    display: flex;
+    width: 100%;
+    transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    will-change: transform;
+}
+.gallery-card {
+    flex: 0 0 100%;
+    width: 100%;
+    min-width: 0;
+    padding: 0 4px;
+}
+.gallery-card-inner {
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+    background: #fff;
+    aspect-ratio: 3/4;
+    max-height: 55vh;
+}
+.gallery-card-inner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.gallery-cards-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 16px;
+}
+.gallery-cards-nav button {
+    margin: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    padding: 0;
+    font-size: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,0.9);
+    color: var(--pink);
+}
+.gallery-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+.gallery-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.4);
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+.gallery-dot.active {
+    background: white;
+    transform: scale(1.2);
+}
+.gallery-dot:hover {
+    background: rgba(255,255,255,0.7);
+}
+.gallery-card-hint {
+    font-size: 0.9rem;
+    opacity: 0.9;
+    margin-top: 8px;
+}
+
+/* Scratch-off */
+.scratch-hint {
+    font-size: 0.95rem;
+    opacity: 0.9;
+    margin-bottom: 12px;
+}
+.scratch-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    max-height: 320px;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+    background: linear-gradient(145deg, #e8e8e8 0%, #c0c0c0 100%);
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+.scratch-message {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    line-height: 1.5;
+    color: #333;
+    background: linear-gradient(135deg, #fff5f7 0%, #ffe4e9 100%);
+    z-index: 0;
+    pointer-events: none;
+}
+.scratch-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(20, 1fr);
+    grid-template-rows: repeat(15, 1fr);
+    gap: 0;
+    touch-action: none;
+    -webkit-touch-callout: none;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+    cursor: crosshair;
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+}
+.scratch-cell {
+    background: linear-gradient(135deg, #d0d0d0 0%, #a8a8a8 100%);
+    transition: opacity 0.06s ease;
+    min-width: 0;
+    min-height: 0;
+}
+.scratch-cell.scratched {
+    opacity: 0;
+    pointer-events: none;
+}
+.scratch-continue {
+    margin-top: 20px;
+}
+
+/* Card flip game */
+.board-wrap {
+    position: relative;
+}
+.board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 20px;
+    perspective: 800px;
+}
+/* When many photos, allow scrolling the board so the screen doesn’t get too long */
+.board-wrap .board {
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+.card {
+    aspect-ratio: 1/1;
+    cursor: pointer;
+    position: relative;
+}
+.card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 12px;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+}
+.card:hover .card-inner {
+    box-shadow: 0 8px 25px rgba(0,0,0,0.18);
+}
+.card.flipped .card-inner {
+    transform: rotateY(180deg);
+}
+.card.matched .card-inner {
+    box-shadow: 0 0 0 2px rgba(255,255,255,0.6);
+}
+
+.card-front,
+.card-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 12px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.card-front {
+    background: linear-gradient(135deg, #fff 0%, #ffe0e6 100%);
+    color: var(--pink);
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+.card-back {
+    background-size: cover;
+    background-position: center;
+    transform: rotateY(180deg);
+}
+
+/* Card game success overlay */
+.you-did-it {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 118, 140, 0.95);
+    border-radius: 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+    z-index: 2;
+}
+.you-did-it.show {
+    opacity: 1;
+    pointer-events: auto;
+}
+.you-did-it span {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: white;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+.you-did-it .continue-btn {
+    margin-top: 8px;
+}
+
+/* Thank you screen (replaces alert) */
+.screen.thank-you-screen .thank-you-content {
+    animation: thankYouIn 0.8s ease forwards;
+}
+@keyframes thankYouIn {
+    from {
+        opacity: 0;
+        transform: scale(0.9) translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+.thank-you-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+/* Custom note screen */
+.note-quote {
+    font-style: italic;
+    font-size: 1.25rem;
+    margin: 20px 0;
+    line-height: 1.7;
+}
+
+/* Floating hearts (finale) */
+.heart {
+    position: fixed;
+    bottom: -20px;
+    font-size: 22px;
+    animation: float 4s linear forwards;
+    z-index: 10;
+    pointer-events: none;
+}
+@keyframes float {
+    to {
+        transform: translateY(-110vh);
+        opacity: 0;
+    }
+}
+
+/* Music control */
+.music-btn {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    margin: 0;
+    padding: 0;
+    font-size: 1.25rem;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg-heart" aria-hidden="true">💕</div>
+<div class="bg-heart" aria-hidden="true">❤️</div>
+<div class="bg-heart" aria-hidden="true">💗</div>
+<div class="bg-heart" aria-hidden="true">💖</div>
+<div class="bg-heart" aria-hidden="true">💕</div>
+<div class="bg-heart" aria-hidden="true">❤️</div>
+<div class="bg-heart" aria-hidden="true">💗</div>
+
+<audio id="bgm" src="music.mp3" loop preload="auto"></audio>
+<button class="music-btn" id="musicBtn" title="Mute / Unmute" aria-label="Toggle music">🔊</button>
+
+<!-- SCREEN 1 -->
+<div class="screen active">
+    <h2>This isn’t a game.</h2>
+    <p>Take a breath.<br>This is just for you.</p>
+    <button type="button" id="startBtn">Start</button>
+</div>
+
+<!-- SCREEN 2 -->
+<div class="screen">
+    <p>There was a day…<br>
+    We were sitting in your car at park.<br>
+    You were feeling low.<br>
+    And you were in my arms.</p>
+    <img src="photos/pic11.jpeg" class="photo" alt="">
+    <p>You may or may not remember it as much as I do.<br>
+    But that moment stayed with me.</p>
+    <button onclick="next()">Continue</button>
+</div>
+
+<!-- SCREEN 3 - Gallery (swipeable cards, built from PHOTOS in JS) -->
+<div class="screen" id="galleryScreen">
+    <h2>Our moments</h2>
+    <p>Swipe the cards or use the arrows 💕</p>
+    <div class="gallery-cards-wrap" id="galleryCardsWrap">
+        <div class="gallery-cards-inner" id="galleryCardsInner"></div>
+    </div>
+    <p class="gallery-card-hint" id="galleryHint">Swipe left or right</p>
+    <div class="gallery-cards-nav">
+        <button type="button" id="galleryPrev" aria-label="Previous">‹</button>
+        <div class="gallery-dots" id="galleryDots"></div>
+        <button type="button" id="galleryNext" aria-label="Next">›</button>
+    </div>
+    <button onclick="next()">Continue</button>
+</div>
+
+<!-- SCREEN 4 - Scratch-off (reveal message) -->
+<div class="screen" id="scratchScreen">
+    <h2>Scratch to reveal 💕</h2>
+    <p class="scratch-hint">Use your finger to scratch the card below</p>
+    <div class="scratch-wrap" id="scratchWrap">
+        <div class="scratch-message" id="scratchMessage">
+            You're my favorite place to be.<br>I love you.
+        </div>
+        <div class="scratch-overlay" id="scratchOverlay"></div>
+    </div>
+    <button type="button" id="scratchContinueBtn" class="scratch-continue">Continue</button>
+</div>
+
+<!-- SCREEN 5 - Card game -->
+<div class="screen">
+    <p>Match the cards slowly.<br>There’s no rush 💕</p>
+    <div class="board-wrap">
+        <div class="you-did-it" id="youDidIt">
+            <span>You did it! 💕</span>
+            <button type="button" class="continue-btn" id="matchContinueBtn">Continue</button>
+        </div>
+        <div class="board" id="board"></div>
+    </div>
+</div>
+
+<!-- SCREEN 5 -->
+<div class="screen">
+    <p>
+    I love you so much<br>
+    that no matter how I am…<br>
+    I will never want to stop loving you.<br>
+    And I will never want to leave you.
+    </p>
+    <p>
+    Even when you feel low…<br>
+    I want to be the place you feel safe.
+    </p>
+    <button onclick="next()">Continue</button>
+</div>
+
+<!-- SCREEN 6 -->
+<div class="screen">
+    <h2>So…</h2>
+    <h2>Will you be my Valentine?</h2>
+    <button onclick="goToYes()">Yes 💖</button>
+    <button onclick="goToYes()">Always 💖</button>
+</div>
+
+<!-- SCREEN 7 - Custom note after Yes -->
+<div class="screen">
+    <h2>You said yes.</h2>
+    <p class="note-quote">"I choose you. And I'll choose you over and over. Without pause, without doubt, in a heartbeat."</p>
+    <p>That’s what you mean to me.</p>
+    <button onclick="goToThankYou()">Continue</button>
+</div>
+
+<!-- SCREEN 8 - Thank you (replaces alert) -->
+<div class="screen thank-you-screen">
+    <div class="thank-you-content">
+        <h2>Thank you for choosing me.</h2>
+        <p>I choose you — every day ❤️</p>
+        <div class="thank-you-buttons">
+            <button onclick="replay()">Replay</button>
+            <button onclick="closeThankYou()">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+var current = 0;
+var screens = document.querySelectorAll('.screen');
+var music = document.getElementById("bgm");
+var musicBtn = document.getElementById("musicBtn");
+var musicMuted = false;
+
+// Start button: use both click and touchend so it works on mobile
+var startBtn = document.getElementById("startBtn");
+if (startBtn) {
+    function handleStart(ev) {
+        if (ev.type === "touchend") ev.preventDefault();
+        next();
+    }
+    startBtn.addEventListener("click", handleStart);
+    startBtn.addEventListener("touchend", handleStart, { passive: false });
+}
+
+if (musicBtn) musicBtn.addEventListener("click", function() {
+    musicMuted = !musicMuted;
+    if (musicMuted) {
+        if (music) music.pause();
+        musicBtn.textContent = "🔇";
+    } else {
+        if (music) music.play().catch(function() {});
+        musicBtn.textContent = "🔊";
+    }
+});
+
+function next() {
+    try {
+        if (current === 0 && music) {
+            music.volume = 0.4;
+            music.play().catch(function() {});
+        }
+    } catch (e) {}
+    var now = screens[current];
+    if (!now) return;
+    now.classList.add("leave");
+    setTimeout(function() {
+        now.classList.remove("active", "leave");
+        current++;
+        var nextScreen = screens[current];
+        if (nextScreen) nextScreen.classList.add("active");
+        if (current === 4) setTimeout(function() { initScratch(); }, 200);
+    }, 400);
+}
+
+function goToYes() {
+    music.volume = 0.6;
+    const now = screens[current];
+    now.classList.add("leave");
+    setTimeout(() => {
+        now.classList.remove("active", "leave");
+        current = 7; // Custom note screen
+        screens[current].classList.add("active");
+        startHearts();
+    }, 400);
+}
+
+function goToThankYou() {
+    const now = screens[current];
+    now.classList.add("leave");
+    setTimeout(() => {
+        now.classList.remove("active", "leave");
+        current = 8; // Thank you screen
+        screens[current].classList.add("active");
+    }, 400);
+}
+
+function startHearts() {
+    for (let i = 0; i < 30; i++) {
+        setTimeout(() => {
+            const h = document.createElement("div");
+            h.className = "heart";
+            h.textContent = "❤️";
+            h.style.left = Math.random() * 100 + "vw";
+            document.body.appendChild(h);
+            setTimeout(() => h.remove(), 4000);
+        }, i * 80);
+    }
+}
+
+function replay() {
+    screens[current].classList.remove("active");
+    current = 0;
+    screens[0].classList.add("active");
+    music.currentTime = 0;
+    music.volume = 0.4;
+    if (!musicMuted) music.play().catch(() => {});
+    // Reset card game and scratch
+    var board = document.getElementById("board");
+    if (board) {
+        board.innerHTML = "";
+        initCards();
+    }
+    setTimeout(function() { initScratch(); }, 100);
+}
+
+function closeThankYou() {
+    const content = document.querySelector(".thank-you-content");
+    const btnWrap = content && content.querySelector(".thank-you-buttons");
+    if (btnWrap) btnWrap.innerHTML = "<p style='margin-top:1rem;font-size:0.95rem;opacity:0.95'>Close this tab when you're ready.</p>";
+}
+
+// ----- Gallery photos (swipeable cards screen) -----
+const PHOTOS = [
+    "photos/pic1.jpeg",
+    "photos/pic2.jpeg",
+    "photos/pic3.jpeg",
+    "photos/pic4.jpeg",
+	"photos/pic5.jpeg",
+	"photos/pic6.jpeg",
+	"photos/pic7.jpeg",
+	"photos/pic8.jpeg",
+	"photos/pic9.jpeg",
+	"photos/pic10.jpeg",
+	"photos/pic12.jpeg",
+	"photos/pic13.jpeg"
+];
+
+// ----- Card game photos (memory matching tiles – can be different from gallery) -----
+const CARD_GAME_PHOTOS = [
+    "photos/pic14.jpeg",
+    "photos/pic15.jpeg",
+    "photos/pic16.jpeg",
+    "photos/pic17.jpeg",
+	"photos/pic18.jpeg",
+	"photos/pic19.jpeg",
+    // Add or change: e.g. "photos/pic5.jpeg", "photos/game1.jpg", ...
+];
+
+// ----- Swipeable cards gallery -----
+var galleryCardsWrap = document.getElementById("galleryCardsWrap");
+var galleryCardsInner = document.getElementById("galleryCardsInner");
+var galleryDots = document.getElementById("galleryDots");
+var galleryPrev = document.getElementById("galleryPrev");
+var galleryNext = document.getElementById("galleryNext");
+var galleryCardIndex = 0;
+var galleryTouchStartX = 0;
+var galleryTouchStartY = 0;
+var galleryDragOffset = 0;
+var SWIPE_THRESHOLD = 50;
+
+function initGallery() {
+    if (!galleryCardsInner || !galleryDots) return;
+    galleryCardsInner.innerHTML = "";
+    galleryDots.innerHTML = "";
+    galleryCardIndex = 0;
+    PHOTOS.forEach(function(src) {
+        var card = document.createElement("div");
+        card.className = "gallery-card";
+        card.innerHTML = '<div class="gallery-card-inner"><img src="' + src + '" alt=""></div>';
+        galleryCardsInner.appendChild(card);
+    });
+    PHOTOS.forEach(function(_, i) {
+        var dot = document.createElement("button");
+        dot.className = "gallery-dot" + (i === 0 ? " active" : "");
+        dot.type = "button";
+        dot.setAttribute("aria-label", "Go to photo " + (i + 1));
+        dot.addEventListener("click", function() { goToGalleryCard(i); });
+        galleryDots.appendChild(dot);
+    });
+    updateGalleryCardsTransform();
+    if (galleryPrev) galleryPrev.addEventListener("click", function() { galleryPrevCard(); });
+    if (galleryNext) galleryNext.addEventListener("click", function() { galleryNextCard(); });
+    if (galleryCardsWrap) {
+        galleryCardsWrap.addEventListener("touchstart", galleryTouchStart, { passive: true });
+        galleryCardsWrap.addEventListener("touchmove", galleryTouchMove, { passive: false });
+        galleryCardsWrap.addEventListener("touchend", galleryTouchEnd, { passive: true });
+    }
+}
+
+function goToGalleryCard(index) {
+    var n = PHOTOS.length;
+    if (n === 0) return;
+    galleryCardIndex = Math.max(0, Math.min(index, n - 1));
+    galleryDragOffset = 0;
+    updateGalleryCardsTransform();
+    updateGalleryDots();
+}
+
+function galleryPrevCard() {
+    if (galleryCardIndex > 0) goToGalleryCard(galleryCardIndex - 1);
+}
+
+function galleryNextCard() {
+    if (galleryCardIndex < PHOTOS.length - 1) goToGalleryCard(galleryCardIndex + 1);
+}
+
+function updateGalleryCardsTransform() {
+    if (!galleryCardsInner) return;
+    var percent = -(galleryCardIndex * 100) + (galleryDragOffset / (galleryCardsWrap ? galleryCardsWrap.offsetWidth : 1) * 100);
+    galleryCardsInner.style.transform = "translateX(" + percent + "%)";
+}
+
+function updateGalleryDots() {
+    if (!galleryDots) return;
+    var dots = galleryDots.querySelectorAll(".gallery-dot");
+    for (var i = 0; i < dots.length; i++) dots[i].classList.toggle("active", i === galleryCardIndex);
+}
+
+function galleryTouchStart(e) {
+    if (e.touches.length !== 1) return;
+    galleryTouchStartX = e.touches[0].clientX;
+    galleryTouchStartY = e.touches[0].clientY;
+}
+
+function galleryTouchMove(e) {
+    if (e.touches.length !== 1) return;
+    var w = galleryCardsWrap ? galleryCardsWrap.offsetWidth : 1;
+    var dx = e.touches[0].clientX - galleryTouchStartX;
+    var maxDrag = w * 0.4;
+    if (galleryCardIndex <= 0 && dx > 0) galleryDragOffset = Math.min(dx, maxDrag);
+    else if (galleryCardIndex >= PHOTOS.length - 1 && dx < 0) galleryDragOffset = Math.max(dx, -maxDrag);
+    else galleryDragOffset = dx;
+    updateGalleryCardsTransform();
+}
+
+function galleryTouchEnd() {
+    var dx = galleryDragOffset;
+    if (dx < -SWIPE_THRESHOLD && galleryCardIndex < PHOTOS.length - 1) goToGalleryCard(galleryCardIndex + 1);
+    else if (dx > SWIPE_THRESHOLD && galleryCardIndex > 0) goToGalleryCard(galleryCardIndex - 1);
+    else goToGalleryCard(galleryCardIndex);
+}
+
+initGallery();
+
+// ----- Scratch-off (Pointer Events + elementFromPoint for iOS Safari) -----
+var scratchWrap = document.getElementById("scratchWrap");
+var scratchOverlay = document.getElementById("scratchOverlay");
+var SCRATCH_COLS = 20;
+var SCRATCH_ROWS = 15;
+var scratchCells = [];
+var scratchRadius = 1;
+
+function initScratch() {
+    if (!scratchOverlay) return;
+    scratchOverlay.innerHTML = "";
+    scratchCells = [];
+    for (var row = 0; row < SCRATCH_ROWS; row++) {
+        for (var col = 0; col < SCRATCH_COLS; col++) {
+            var cell = document.createElement("div");
+            cell.className = "scratch-cell";
+            cell.dataset.row = String(row);
+            cell.dataset.col = String(col);
+            scratchOverlay.appendChild(cell);
+            scratchCells.push(cell);
+        }
+    }
+}
+
+function scratchCellAt(clientX, clientY) {
+    var el = document.elementFromPoint(clientX, clientY);
+    if (!el || !scratchOverlay || !scratchOverlay.contains(el)) return;
+    while (el && el !== scratchOverlay) {
+        if (el.classList && el.classList.contains("scratch-cell") && !el.classList.contains("scratched")) {
+            var r = parseInt(el.dataset.row, 10) || 0;
+            var c = parseInt(el.dataset.col, 10) || 0;
+            for (var dr = -scratchRadius; dr <= scratchRadius; dr++) {
+                for (var dc = -scratchRadius; dc <= scratchRadius; dc++) {
+                    var nr = r + dr;
+                    var nc = c + dc;
+                    if (nr >= 0 && nr < SCRATCH_ROWS && nc >= 0 && nc < SCRATCH_COLS) {
+                        var idx = nr * SCRATCH_COLS + nc;
+                        if (scratchCells[idx]) scratchCells[idx].classList.add("scratched");
+                    }
+                }
+            }
+            return;
+        }
+        el = el.parentElement;
+    }
+}
+
+function scratchPointerDown(ev) {
+    ev.preventDefault();
+    if (scratchOverlay) scratchOverlay.setPointerCapture(ev.pointerId);
+    scratchCellAt(ev.clientX, ev.clientY);
+}
+
+function scratchPointerMove(ev) {
+    if (ev.buttons === 0 && ev.pointerType !== "touch") return;
+    ev.preventDefault();
+    scratchCellAt(ev.clientX, ev.clientY);
+}
+
+function scratchPointerUp(ev) {
+    ev.preventDefault();
+    if (scratchOverlay) scratchOverlay.releasePointerCapture(ev.pointerId);
+}
+
+if (scratchOverlay) {
+    scratchOverlay.addEventListener("pointerdown", scratchPointerDown, { passive: false });
+    scratchOverlay.addEventListener("pointermove", scratchPointerMove, { passive: false });
+    scratchOverlay.addEventListener("pointerup", scratchPointerUp, { passive: false });
+    scratchOverlay.addEventListener("pointercancel", scratchPointerUp, { passive: false });
+    scratchOverlay.addEventListener("pointerleave", scratchPointerUp, { passive: false });
+    scratchOverlay.addEventListener("touchstart", function(ev) {
+        ev.preventDefault();
+        if (ev.touches.length) scratchCellAt(ev.touches[0].clientX, ev.touches[0].clientY);
+    }, { passive: false });
+    scratchOverlay.addEventListener("touchmove", function(ev) {
+        ev.preventDefault();
+        if (ev.touches.length) scratchCellAt(ev.touches[0].clientX, ev.touches[0].clientY);
+    }, { passive: false });
+}
+initScratch();
+
+var scratchContinueBtn = document.getElementById("scratchContinueBtn");
+if (scratchContinueBtn) scratchContinueBtn.addEventListener("click", next);
+
+// ----- Card game (uses CARD_GAME_PHOTOS; each photo twice, shuffled) -----
+const boardEl = document.getElementById("board");
+var youDidItEl = document.getElementById("youDidIt");
+var matchContinueBtn = document.getElementById("matchContinueBtn");
+if (matchContinueBtn && youDidItEl) {
+    matchContinueBtn.addEventListener("click", function() {
+        youDidItEl.classList.remove("show");
+        next();
+    });
+}
+var firstCard = null;
+let lock = false;
+let matchedCount = 0;
+let shuffled = [];
+
+function initCards() {
+    if (!boardEl) return;
+    firstCard = null;
+    lock = false;
+    matchedCount = 0;
+    const cardImages = [...CARD_GAME_PHOTOS, ...CARD_GAME_PHOTOS];
+    shuffled = cardImages.sort(() => Math.random() - 0.5);
+    boardEl.innerHTML = "";
+    shuffled.forEach((src) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.dataset.src = src;
+        card.innerHTML = `
+            <div class="card-inner">
+                <div class="card-front">?</div>
+                <div class="card-back" style="background-image:url(${src})"></div>
+            </div>
+        `;
+        card.addEventListener("click", () => flipCard(card));
+        boardEl.appendChild(card);
+    });
+}
+
+function flipCard(card) {
+    if (lock || card.classList.contains("flipped") || card.classList.contains("matched")) return;
+    card.classList.add("flipped");
+
+    if (!firstCard) {
+        firstCard = card;
+        return;
+    }
+    lock = true;
+    const match = firstCard.dataset.src === card.dataset.src;
+    if (match) {
+        firstCard.classList.add("matched");
+        card.classList.add("matched");
+        matchedCount += 2;
+        firstCard = null;
+        lock = false;
+        if (matchedCount === shuffled.length) {
+            youDidItEl.classList.add("show");
+        }
+    } else {
+        setTimeout(() => {
+            firstCard.classList.remove("flipped");
+            card.classList.remove("flipped");
+            firstCard = null;
+            lock = false;
+        }, 700);
+    }
+}
+
+initCards();
+</script>
+
+</body>
+</html>
